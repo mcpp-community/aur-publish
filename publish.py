@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -214,12 +215,16 @@ def released_version(repository: str) -> str:
 
 
 def build_mcpp(repository: str, version: str) -> str:
-    """The mcpp the released tree pins, which a source package builds with."""
-    url = f"https://raw.githubusercontent.com/{repository}/v{version}/.xlings.json"
-    body = fetch(url)
-    pinned = json.loads(body).get("workspace", {}).get("mcpp") if body else None
+    """The mcpp the released tree pins, which a source package builds with: that of its
+    xlings.toml, or of the .xlings.json a project had before it."""
+    tree = f"https://raw.githubusercontent.com/{repository}/v{version}"
+    if body := fetch(f"{tree}/xlings.toml"):
+        pinned = tomllib.loads(body.decode("utf-8")).get("dependencies", {}).get("mcpp")
+    else:
+        body = fetch(f"{tree}/.xlings.json")
+        pinned = json.loads(body).get("workspace", {}).get("mcpp") if body else None
     if not isinstance(pinned, str):
-        raise Failure(f"v{version} of {repository} pins no mcpp in .xlings.json")
+        raise Failure(f"v{version} of {repository} pins no mcpp in xlings.toml or .xlings.json")
     return pinned
 
 

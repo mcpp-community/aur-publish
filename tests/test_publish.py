@@ -285,6 +285,17 @@ class Publication(Harness):
         (self.project / "pkg/PKGBUILD").write_text(template)
         pinned = self.services / "raw/owner/thing/v1.0.0"
         pinned.mkdir(parents=True)
+        (pinned / "xlings.toml").write_text('[dependencies]\nmcpp = "2026.1.2.4"\n')
+        (pinned / ".xlings.json").write_text('{"workspace": {"mcpp": "2026.1.2.3"}}')
+        status, said = self.run_action(publish="create")
+        self.assertEqual(status, 0, said)
+        self.assertIn("_mcppver=2026.1.2.4\n", self.aur("show", "master:PKGBUILD"))
+
+    def test_a_release_from_before_the_declaration_pins_it_in_the_state_file(self) -> None:
+        template = PKGBUILD.replace("pkgrel=1", "pkgrel=1\n_mcppver=0")
+        (self.project / "pkg/PKGBUILD").write_text(template)
+        pinned = self.services / "raw/owner/thing/v1.0.0"
+        pinned.mkdir(parents=True)
         (pinned / ".xlings.json").write_text('{"workspace": {"mcpp": "2026.1.2.3"}}')
         status, said = self.run_action(publish="create")
         self.assertEqual(status, 0, said)
