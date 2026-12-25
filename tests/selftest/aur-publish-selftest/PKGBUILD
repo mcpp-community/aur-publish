@@ -1,0 +1,20 @@
+# The package the action is checked with, in its own CI: mcpp's release bundle
+# under a name that is not on the AUR.
+pkgname=aur-publish-selftest
+pkgver=0
+pkgrel=1
+pkgdesc="Self-test package of mcpp-community/aur-publish; not published"
+arch=('x86_64' 'aarch64')
+url="https://github.com/mcpp-community/mcpp"
+license=('Apache-2.0')
+depends=('git')
+options=('!strip' '!debug')
+source=("mcpp-${pkgver}-openkal-bundle.tar.gz::$url/releases/download/v${pkgver}/mcpp-${pkgver}-openkal-bundle.tar.gz")
+sha256sums=('0')
+
+package() {
+    local from="$srcdir/mcpp-${pkgver}-openkal-bundle" to="$pkgdir/opt/$pkgname"
+    install -Dm755 "$from/bin/mcpp" "$to/bin/mcpp"
+    install -Dm755 "$from/lib/$CARCH/mcpp.oke" "$to/lib/$CARCH/mcpp.oke"
+    install -Dm755 "$from/libexec/okrun/linux-$CARCH/okrun" "$to/libexec/okrun/linux-$CARCH/okrun"
+}

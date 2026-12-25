@@ -1,0 +1,46 @@
+name: aur-publish
+description: Keep a package of the Arch User Repository at the published release of its project.
+inputs:
+  package:
+    description: Directory of the package, whose PKGBUILD is a template.
+    required: true
+  check:
+    description: Script run with the root that holds the installed package.
+    required: true
+  version:
+    description: Release to package. The latest release when empty.
+    default: ''
+  publish:
+    description: "false reports; true pushes to an existing package; create also makes the first publication."
+    default: 'false'
+  ssh-key:
+    description: Private key of the AUR account. Read only when publish is true or create.
+    default: ''
+  ssh-key-name:
+    description: Name of the secret that holds the key, for messages.
+    default: AUR_SSH_PRIVATE_KEY
+  repository:
+    description: Repository whose releases are packaged.
+    default: ${{ github.repository }}
+outputs:
+  result:
+    description: noop, report or published.
+    value: ${{ steps.publish.outputs.result }}
+  version:
+    description: The version of the package.
+    value: ${{ steps.publish.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: publish
+      shell: bash
+      env:
+        INPUT_PACKAGE: ${{ inputs.package }}
+        INPUT_CHECK: ${{ inputs.check }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_PUBLISH: ${{ inputs.publish }}
+        INPUT_SSH_KEY: ${{ inputs.ssh-key }}
+        INPUT_SSH_KEY_NAME: ${{ inputs.ssh-key-name }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_TOKEN: ${{ github.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/publish.py"

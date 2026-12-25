@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  # A package built, installed and run from a published release, with the
+  # publication off; no secret is read.
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: aur
+        uses: ./
+        with:
+          package: tests/selftest/aur-publish-selftest
+          check: tests/selftest/check.sh
+          repository: mcpp-community/mcpp
+      - run: test "${{ steps.aur.outputs.result }}" = report
