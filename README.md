@@ -23,7 +23,7 @@ runs the package in a container of Arch, shows what would change, and pushes.
 Further inputs: `version` (default: the latest release) and `repository` (default: this one).
 
 - Written into the template: `pkgver`; `pkgrel` 1, or the template's own where it already states
-  that version; `_mcppver`, where there is one, from the release's `.xlings.json`; and in
+  that version; `_mcppver`, where there is one, from the release's `xlings.toml` (or `.xlings.json`); and in
   `sha256sums` the checksum of each release asset, from `<asset>.sha256` or `SHA256SUMS`.
 - A release without an asset of the package is left alone.
 - A push only goes forward: an older version and a rewritten history are refused.
